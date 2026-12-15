@@ -7,6 +7,7 @@ import { write, writer } from "../server/app.ts";
 import { contractPrompt } from "../server/prompt.ts";
 import { LiveContract, type Contract } from "../src/openui/live.ts";
 
+process.env.MOCK = "0"; // only the real service counts here
 const w = writer();
 if (!w) {
   console.log("No NEBIUS_API_KEY found. Copy .env.example to .env.local, add the key, and run this again.");

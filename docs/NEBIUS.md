@@ -4,6 +4,28 @@
 
 The default model is `deepseek-ai/DeepSeek-V4.1-Flash-1017`, the one used by the buildathon's own [Nebius example](https://github.com/thesysdev/burn-the-chat-cookbook/tree/main/nebius). `NEBIUS_MODEL` changes it. The code is `writer()` and `write()` in [server/app.ts](../server/app.ts).
 
+```mermaid
+sequenceDiagram
+  participant G as Game
+  participant S as Server
+  participant N as Nebius Token Factory
+  G->>S: new contract
+  S->>N: voice, rules, 2 examples + places, reviews, news
+  N-->>G: OpenUI Lang, streamed through the server
+  Note over G: collect, drive, deliver
+  G->>S: the prank has landed
+  S->>N: the running contract + stars, witnesses, vehicle
+  N-->>G: 3 to 7 changed lines
+  Note over G: the street changes mid-chase
+```
+
+## Why Nebius fits
+
+- **The writer works inside the game loop.** A chat can make you wait. A car chase can't, so both calls stream and both are kept short.
+- **Long prompt, short answer.** The instructions are about 21,000 characters and never change, while a reply is a page or less.
+- **Ordinary code.** The endpoint speaks the OpenAI format, so the whole client is one `fetch` and a loop over the stream, with no SDK.
+- **The model is a setting.** Token Factory serves many models. A different one can be tried by changing `NEBIUS_MODEL`, and `npm run check:nebius` then shows how quickly it writes and whether its contract can be played.
+
 ## Two jobs, both on a clock
 
 ### 1. Write the contract
@@ -60,6 +82,14 @@ A language model is a lively author and an unreliable engineer, so the game neve
 
 The key stays on the server and the browser never sees it. Each address gets 25 contracts and 25 twists every ten minutes. Picking a plan, moving the crowd and refreshing live data never call the model: OpenUI's shared state and queries handle those.
 
+## Without a key
+
+When no keys are set, `mockNebius` in [server/mock/providers.ts](../server/mock/providers.ts) answers instead of Token Factory. It is not a language model. It reads the same messages the model would get, matches a complaint to one of twelve templates, and fills in the places, the headlines and the player's situation.
+
+Its reply is streamed in the same server-sent format and read by the same code. The short pauses between pieces are there so the streaming can be seen. They say nothing about how fast Nebius is.
+
+The phone marks this as MOCK and names the writer as mock Nebius.
+
 ## Try it
 
 ```bash
@@ -68,7 +98,7 @@ npm run check:nebius
 
 It asks the model for one contract about a made-up street and plays it through the real OpenUI runtime. Then it prints how soon the first words arrived, how long the whole reply took, and whether the game could use it. It needs `NEBIUS_API_KEY`, but no Monid key.
 
-`npm run check` covers the request itself without a key. It confirms that the call goes to Token Factory with the server's key, the right model and these settings, and that a streamed patch arrives whole. The reply in that test is a stand-in.
+`npm run check` covers the request itself without a key. It confirms that the call goes to Token Factory with the server's key, the right model and these settings, and that a streamed patch arrives whole. The reply in that test is a stand-in. It also plays all twelve mock contracts with each of the three mock patches.
 
 ## Other writers
 

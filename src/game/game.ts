@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { Area, Pt } from "../geo/tiles.ts";
 import { projector } from "../geo/tiles.ts";
 import { LiveContract } from "../openui/live.ts";
-import { ask, stream } from "../openui/wire.ts";
+import { ask, stream, type Source } from "../openui/wire.ts";
 import type { City } from "../world/city.ts";
 import type { Region } from "../world/region.ts";
 import type { Stage, Light } from "../world/stage.ts";
@@ -34,7 +34,7 @@ export interface Result {
   witnesses: number;
   reviews: { stars: number; text: string }[];
   photo: string;
-  live: boolean;
+  source: Source;
   seconds: number;
 }
 
@@ -56,7 +56,7 @@ export class Game {
   private doc?: LiveContract;
   private places: Place[] = [];
   private abort = new AbortController();
-  private live = false;
+  private source: Source = "sample";
   private sign = "";
   private risk = 1;
   /** Which sample contract comes next, when there is no live one. */
@@ -186,7 +186,7 @@ export class Game {
     try {
       for await (const m of stream("contract", { ...this.where, seen: this.seen, turn: this.turn }, signal)) {
         if (m.t === "meta") {
-          this.live = m.source === "live";
+          this.source = m.source;
           const { toLocal } = projector(this.area.origin);
           const pinned = (m.spots ?? []).map((s) => pinPlace(this.city, s.id, s, ...toLocal(s))).filter((p) => p !== null);
           this.places = pinned.length > 2 ? pinned : placesFromMap(this.city, this.area, this.pos);
@@ -218,7 +218,7 @@ export class Game {
 
   private async query(name: string, a: Record<string, unknown>) {
     const p = this.places.find((x) => x.id === a.place) ?? this.places[0];
-    const r = await ask(name, { lat: p?.lat ?? this.where.lat, lon: p?.lon ?? this.where.lon, country: this.where.country, gid: this.live ? p?.gid : undefined });
+    const r = await ask(name, { lat: p?.lat ?? this.where.lat, lon: p?.lon ?? this.where.lon, country: this.where.country, gid: this.source === "sample" ? undefined : p?.gid });
     this.ui.phone.addReceipts(r.receipts);
     return r.value;
   }
@@ -229,7 +229,7 @@ export class Game {
     if (!doc) return;
     try {
       let text = "";
-      const facts = { program: doc.program, source: this.live ? "live" : "sample", stars: Math.ceil(this.heat), witnesses: this.witnesses, ride: this.region.rideName, street: this.city.graph.nameAt(this.pos.x, this.pos.z) };
+      const facts = { program: doc.program, source: this.source, stars: Math.ceil(this.heat), witnesses: this.witnesses, ride: this.region.rideName, street: this.city.graph.nameAt(this.pos.x, this.pos.z) };
       for await (const m of stream("twist", facts, this.abort.signal)) if (m.t === "text") text += m.d;
       if (doc !== this.doc || this.step?.verb !== "escape") return;
       doc.patch(text);
@@ -323,7 +323,7 @@ export class Game {
     }
     const result: Result = {
       title: this.ui.phone.root.querySelector("h2")?.textContent ?? "", sign: this.sign, caught, peak: Math.max(1, Math.min(5, Math.ceil(this.peak))),
-      fame: won, witnesses: this.witnesses, reviews: this.posted.slice(), photo: this.photo, live: this.live, seconds: Math.round(this.t - this.started),
+      fame: won, witnesses: this.witnesses, reviews: this.posted.slice(), photo: this.photo, source: this.source, seconds: Math.round(this.t - this.started),
     };
     setTimeout(() => this.onResult?.(result), 2300);
   }

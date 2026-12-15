@@ -2,6 +2,8 @@ import { MonidError, hasMonid, type Receipt } from "./monid.ts";
 import { ask, readStreet, type Street, type Where } from "./street.ts";
 import { contractPrompt, twistPrompt } from "./prompt.ts";
 import { SAMPLE_TWISTS, samplesFor } from "./samples.ts";
+import { mockNebius } from "./mock/providers.ts";
+import { mocking } from "./mode.ts";
 
 const NEBIUS = "https://api.tokenfactory.nebius.com/v1";
 const NEBIUS_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017";
@@ -15,6 +17,7 @@ interface Writer {
 }
 /** Who writes the contracts: Nebius Token Factory, unless LLM_API_KEY points at another OpenAI-compatible endpoint. */
 export function writer(): Writer | null {
+  if (mocking()) return { name: "mock Nebius", url: NEBIUS, key: "mock", model: NEBIUS_MODEL };
   if (env("LLM_API_KEY") && env("LLM_BASE_URL")) return { name: new URL(env("LLM_BASE_URL")).host, url: env("LLM_BASE_URL"), key: env("LLM_API_KEY"), model: env("LLM_MODEL") };
   if (env("NEBIUS_API_KEY")) return { name: "Nebius", url: NEBIUS, key: env("NEBIUS_API_KEY"), model: env("NEBIUS_MODEL") || NEBIUS_MODEL };
   if (env("THESYS_API_KEY")) return { name: "OpenUI Gateway", url: "https://api.thesys.dev/v1", key: env("THESYS_API_KEY"), model: env("LLM_MODEL") || "google/gemini-3.6-flash-free" };
@@ -46,7 +49,7 @@ export async function* write(system: string, user: string, maxTokens: number, si
   const nebius = w.url === NEBIUS;
   // The player is waiting in the street, so on Nebius the model answers without thinking first.
   const effort = env("LLM_REASONING_EFFORT") || (nebius ? "none" : "");
-  const res = await fetch(`${w.url}/chat/completions`, {
+  const res = await (mocking() ? mockNebius : fetch)(`${w.url}/chat/completions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${w.key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -127,7 +130,7 @@ async function contract(req: Request) {
   return lines(async (send, signal) => {
     const receipts: Receipt[] = [];
     let street: Street | null = null;
-    let reason = limited ? "You have taken a lot of contracts. Live ones return in a few minutes." : !hasMonid() || !writer() ? "No API keys are set on this server." : "";
+    let reason = limited ? "You have taken a lot of contracts. Live ones return in a few minutes." : !hasMonid() || !writer() ? "This server needs both a Monid key and a model key." : "";
     if (!reason) {
       try {
         street = await readStreet(w, seen, receipts);
@@ -138,7 +141,7 @@ async function contract(req: Request) {
       }
     }
     if (!reason && street) {
-      send({ t: "meta", source: "live", spots: street.spots, receipts, reviews: street.reviews.length, writer: writer()?.name });
+      send({ t: "meta", source: mocking() ? "mock" : "live", spots: street.spots, receipts, reviews: street.reviews.length, writer: writer()?.name });
       const user = JSON.stringify({
         STREET: { area: w.area, city: w.city, country: w.country },
         PLACES: street.spots.map((s) => ({ id: s.id, type: s.type, rating: s.rating, hours: s.open })),
@@ -171,7 +174,7 @@ async function twist(req: Request) {
   const b: any = await req.json().catch(() => null);
   const program = str(b?.program, 9000);
   if (!program) return json({ error: "No contract to change." }, 400);
-  const live = b.source === "live" && !!writer() && !tooMany(req, "twist", 25);
+  const live = (b.source === "live" || b.source === "mock") && !!writer() && !tooMany(req, "twist", 25);
   return lines(async (send, signal) => {
     try {
       if (live) {
@@ -233,7 +236,7 @@ async function geocode(url: URL) {
 export async function handle(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const route = `${req.method} ${url.pathname}`;
-  if (route === "GET /api/status") return json({ monid: hasMonid(), writer: writer()?.name ?? null });
+  if (route === "GET /api/status") return json({ mock: mocking(), monid: hasMonid(), writer: writer()?.name ?? null });
   if (route === "GET /api/geocode") return geocode(url);
   if (route === "POST /api/contract") return contract(req);
   if (route === "POST /api/twist") return twist(req);

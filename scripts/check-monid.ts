@@ -6,6 +6,7 @@
 import { hasMonid, run, type Receipt } from "../server/monid.ts";
 import { ask, readStreet } from "../server/street.ts";
 
+process.env.MOCK = "0"; // only the real service counts here
 if (!hasMonid()) {
   console.log("No MONID_API_KEY found. Copy .env.example to .env.local, add the key, and run this again.");
   process.exit(1);

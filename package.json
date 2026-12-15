@@ -41,8 +41,9 @@
     "check:nebius": "node --env-file-if-exists=.env.local --import tsx scripts/check-nebius.ts",
     "check:contract": "node --env-file-if-exists=.env.local --import tsx scripts/check-contract.ts",
     "start": "node --env-file-if-exists=.env.local server/serve.ts",
+    "check:mock": "node --import tsx scripts/check-mock.ts",
     "check:street": "node --import tsx scripts/check-street.ts",
-    "check": "tsc --noEmit && npm run -s check:contract && npm run -s check:street"
+    "check": "tsc --noEmit && npm run -s check:contract && npm run -s check:street && npm run -s check:mock"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",

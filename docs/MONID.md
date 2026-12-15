@@ -2,6 +2,35 @@
 
 Monid gives one key and one endpoint for many data providers. ONE STAR uses five tools from two of them, all through `POST https://api.monid.ai/v1/run`. The client is [server/monid.ts](../server/monid.ts), and [server/street.ts](../server/street.ts) turns the answers into a street.
 
+```mermaid
+flowchart LR
+  subgraph before["Before the contract"]
+    A["/google/maps<br/>two kinds of shop"] --> B["/google/reviews<br/>three worst rated"]
+    N["/google/news"]
+  end
+  subgraph clean["server/street.ts"]
+    C["Drop serious complaints"] --> D["Remove names,<br/>numbers and links"]
+  end
+  subgraph during["During the contract"]
+    P["/google/maps-popular-times"]
+    H["/google/maps<br/>one shop"]
+    W["/open-meteo/forecast"]
+  end
+  B --> C
+  N --> C
+  D --> MODEL["The writer"]
+  MODEL -- "Query() in the document" --> during
+  P --> CROWD["Crowd and difficulty"]
+  H --> SHUT["Shutters"]
+  W --> SKY["Sky and tyre grip"]
+```
+
+## Why Monid fits
+
+Without it, this game would need separate accounts, keys, bills and clients for places, reviews, live busyness, news and weather. Here they are five entries in one table. Adding a sixth means adding a line with its provider, its price and how long its answer stays true.
+
+Because each call has a known price, the game can show the player a receipt, stop at a daily limit, and refuse a call that costs more than expected. Because calls are paid one at a time, a street costs nothing until somebody plays it.
+
 ## The tools
 
 | Tool | Provider | Used for | Kept for | List price |
@@ -25,6 +54,8 @@ Prices are the list prices recorded in `server/monid.ts`. The phone adds them up
 5. What is left goes to the model with the shops' types, ratings and opening hours.
 
 If fewer than three shops or no usable reviews are found, the game says why on the phone and plays a sample contract.
+
+Two searches, three sets of reviews and the news: six lookups before the model has written a word.
 
 ### During the contract: live queries
 
@@ -54,7 +85,7 @@ One Monid answer fills the gauge on the phone and decides how many people stand 
 | Live queries | 3 | $0.00125 |
 | **A job on a new street** | **9** | **$0.00215** |
 
-That assumes all nine are fresh and billed. At that price, the default cap of $0.50 a day pays for about 230 jobs on new streets. Playing the same street again costs less, because shops, reviews and news are already cached.
+That assumes all nine are fresh and billed. At that price, the default cap of $0.50 a day pays for about 230 jobs on new streets, and $10 of credit for about 4,600. Playing the same street again costs less, because shops, reviews and news are already cached.
 
 ## Keeping the bill small
 
@@ -79,6 +110,14 @@ The browser receives each place's Google id, which it needs for live queries, bu
 
 The filters are word lists. They err on the side of dropping too much, and they can't catch everything.
 
+## Without a key
+
+When no keys are set, `mockMonid` in [server/mock/providers.ts](../server/mock/providers.ts) answers instead of `api.monid.ai`. It receives the same request and replies in the format Monid documents, so the client, the filters and the receipts can't tell the difference.
+
+It invents five shops around the player for each search. Three are badly rated. One has no busyness data, so that the estimate is used. One has the worst rating of all but only seven reviews, so that the rule protecting small shops is used. The invented reviews include fake staff names, a fake phone number and a serious complaint, and the filters have to remove them all.
+
+The phone marks this as MOCK. The prices in its receipt are list prices, and nothing is spent. Mock answers are never written to the cache on disk.
+
 ## Try it
 
 ```bash
@@ -88,4 +127,4 @@ npm run check:monid -- 51.5136 -0.1365 GB      # or anywhere else
 
 It sends one street through all five tools and prints the shops, the filtered reviews, the headlines, the raw busyness data and the cost. It needs `MONID_API_KEY`.
 
-`npm run check` tests the same code without a key. It uses stand-in replies shaped like the providers' documented examples, and checks that names and phone numbers never reach the model, that serious complaints are dropped, that asking twice is free and that the cap holds.
+`npm run check` tests the same code without a key. It plays mock mode from end to end, and it also uses stand-in replies shaped like the providers' documented examples, and checks that names and phone numbers never reach the model, that serious complaints are dropped, that asking twice is free and that the cap holds.

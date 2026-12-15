@@ -1,4 +1,5 @@
 import type { Contract, LiveContract, Part } from "../openui/live.ts";
+import type { Source } from "../openui/wire.ts";
 import { clamp } from "../util.ts";
 import { makeShiro } from "./shiro.ts";
 
@@ -30,7 +31,7 @@ export class Phone {
   private doc?: LiveContract;
   private plans: Part[] = [];
   private receipts: Receipt[] = [];
-  private source: "live" | "sample" = "sample";
+  private source: Source = "sample";
   private reason = "";
   private writer = "";
   private flipped = false;
@@ -74,7 +75,7 @@ export class Phone {
     setTimeout(() => this.root.classList.remove("buzz"), 900);
   }
 
-  setSource(source: "live" | "sample", receipts: Receipt[], reason = "", writer = "") {
+  setSource(source: Source, receipts: Receipt[], reason = "", writer = "") {
     this.source = source;
     this.reason = reason;
     this.writer = writer;
@@ -85,13 +86,18 @@ export class Phone {
     this.receipts.push(...list);
     const paid = this.receipts.filter((r) => !r.cached);
     const usd = paid.reduce((s, r) => s + r.usd, 0);
-    const live = this.source === "live";
-    this.foot.className = live ? "live" : "sample";
+    const n = this.receipts.length;
+    const what = {
+      live: `${n} Monid lookups, $${usd.toFixed(5)}${this.writer && `, written on ${this.writer}`}`,
+      mock: `${n} mock Monid lookups, ${this.writer} writer`,
+      sample: this.reason || "Sample contract",
+    };
+    this.foot.className = this.source;
     this.foot.replaceChildren(
-      el("b", "", live ? "LIVE" : "SAMPLE"),
-      el("span", "", live ? `${this.receipts.length} Monid lookups, $${usd.toFixed(5)}${this.writer && `, written on ${this.writer}`}` : this.reason || "Sample contract"),
+      el("b", "", this.source.toUpperCase()),
+      el("span", "", what[this.source]),
     );
-    this.foot.title = this.receipts.map((r) => `${r.tool}  ${r.cached ? "cached" : `$${r.usd}`}`).join("\n");
+    this.foot.title = this.receipts.map((r) => `${r.tool}  ${r.cached ? "cached" : `$${r.usd}${this.source === "mock" ? " at list price, not spent" : ""}`}`).join("\n");
   }
 
   /** Number keys 1 and 2 pick a plan without touching the mouse. */

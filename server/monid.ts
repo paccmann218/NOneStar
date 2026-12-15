@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { mockMonid } from "./mock/providers.ts";
+import { mocking } from "./mode.ts";
 
 /** Every tool the game uses, with its list price in US dollars and how long an answer stays fresh. */
 const MINUTE = 60_000;
@@ -21,7 +23,7 @@ const memory = new Map<string, { at: number; output: unknown }>();
 let day = "";
 let spent = 0;
 
-export const hasMonid = () => !!process.env.MONID_API_KEY;
+export const hasMonid = () => mocking() || !!process.env.MONID_API_KEY;
 
 export interface Receipt {
   tool: Tool;
@@ -33,7 +35,9 @@ export interface Receipt {
 /** Runs one Monid tool. Answers are cached, and a daily cap stops a busy day from draining the balance. */
 export async function run(tool: Tool, queryParams: Record<string, string | number>, receipts?: Receipt[]): Promise<any> {
   const { provider, price, keep } = TOOLS[tool];
-  const key = createHash("sha256").update(JSON.stringify([provider, tool, queryParams])).digest("hex");
+  const mock = mocking();
+  // Invented answers get their own keys and never reach the disk, so they can't come back later as real ones.
+  const key = createHash("sha256").update(JSON.stringify([mock ? "mock" : provider, tool, queryParams])).digest("hex");
   const file = join(CACHE, `${key}.json`);
   const started = Date.now();
   const hit = memory.get(key) ?? (await readFile(file, "utf8").then(JSON.parse).catch(() => undefined));
@@ -43,9 +47,9 @@ export async function run(tool: Tool, queryParams: Record<string, string | numbe
   }
   const today = new Date().toISOString().slice(0, 10);
   if (day !== today) [day, spent] = [today, 0];
-  if (spent + price > Number(process.env.MONID_DAILY_CAP_USD || 0.5)) throw new MonidError("Today's budget for live data is used up.");
+  if (!mock && spent + price > Number(process.env.MONID_DAILY_CAP_USD || 0.5)) throw new MonidError("Today's budget for live data is used up.");
 
-  const res = await fetch("https://api.monid.ai/v1/run", {
+  const res = await (mock ? mockMonid : fetch)("https://api.monid.ai/v1/run", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.MONID_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ provider, endpoint: tool, input: { queryParams }, maxCost: price * 4 }),
@@ -60,11 +64,11 @@ export async function run(tool: Tool, queryParams: Record<string, string | numbe
     throw new MonidError(`Monid ${tool}: ${why}`);
   }
   const output = empty ? null : (body.output ?? body);
-  if (!empty) spent += price;
+  if (!empty && !mock) spent += price;
   receipts?.push({ tool, usd: empty ? 0 : price, cached: false, ms: Date.now() - started });
   const entry = { at: Date.now(), output };
   if (memory.size > 2000) memory.clear();
   memory.set(key, entry);
-  await mkdir(CACHE, { recursive: true }).then(() => writeFile(file, JSON.stringify(entry))).catch(() => {});
+  if (!mock) await mkdir(CACHE, { recursive: true }).then(() => writeFile(file, JSON.stringify(entry))).catch(() => {});
   return output;
 }

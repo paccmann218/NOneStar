@@ -33,7 +33,7 @@ TypeScript, Vite and tsx are used to build and test the game.
 
 ## Data services
 
-Reviews, busyness, opening hours, weather and news are requested through [Monid](https://monid.ai). Contracts are written by a model on [Nebius Token Factory](https://tokenfactory.nebius.com) or another endpoint you choose. Each is used with your own key and under its own terms.
+Reviews, busyness, opening hours, weather and news are requested through [Monid](https://monid.ai). Contracts are written by a model on [Nebius Token Factory](https://tokenfactory.nebius.com) or another endpoint you choose. Each is used with your own key and under its own terms. Without keys, the game uses invented data from `server/mock/` and contacts neither of them.
 
 ## Names
 

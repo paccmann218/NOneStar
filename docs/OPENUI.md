@@ -4,6 +4,20 @@ Most generative interfaces end at the edge of a chat bubble. In ONE STAR the mod
 
 The component library is [src/openui/library.ts](../src/openui/library.ts). The running document is [src/openui/live.ts](../src/openui/live.ts), about a hundred lines on top of `@openuidev/lang-core`, with no UI framework.
 
+```mermaid
+flowchart TB
+  T["Streamed text"] --> D
+  Q["Query results"] --> D
+  X["$plan, from a tap"] --> D
+  Y["A patch, mid-chase"] --> D
+  D["LiveContract<br/>OpenUI runtime"] --> C["One onChange"]
+  C --> P["phone.ts<br/>cards, gauges, buttons"]
+  C --> J["job.ts<br/>people, signs, barriers, weather"]
+  C --> G["game.ts<br/>the steps to play"]
+```
+
+OpenUI is real in every mode. Mock mode replaces where the text comes from, never how it is parsed, run, rendered or patched.
+
 ## One document, three readers
 
 `Contract(title, tagline, phone, street, steps)` is the root. Each list has its own reader.
@@ -42,7 +56,7 @@ Tapping a plan on the phone sets `$plan`. The crowd thins out and a different gu
 
 ### Patches
 
-After the prank the model is given the running document and asked for changed lines only. This is the patch that the sample contracts use:
+After the prank the model is given the running document and asked for changed lines only. This is the patch that the sample contracts use, and the example the model is shown:
 
 ```
 street = [target, crowd, guard, weather, radio, mess, v1, v2, v3, v4, v5, shut]
@@ -72,4 +86,5 @@ A document from a model shouldn't be able to break the game.
 ## See it for yourself
 
 - Press **O** in the game, or the `</>` button on the phone, to read the document behind the current job.
+- `npm run check:mock` plays all twelve mock contracts with every mock patch.
 - `npm run check:contract` streams every sample contract through the runtime in small pieces, taps the other plan, applies the patch and checks what changed.

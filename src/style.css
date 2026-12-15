@@ -152,6 +152,7 @@ kbd { font: 400 13px/1 var(--big); }
 .phone footer { display: flex; gap: 8px; align-items: center; min-height: 34px; padding: 7px 46px 7px 14px; border-radius: 0 0 21px 21px; background: #2a2d31; color: var(--paper); font-size: 12px; line-height: 1.2; }
 .phone footer b { padding: 3px 6px; border-radius: 4px; font: 400 10px/1 var(--big); background: #777c83; }
 .phone footer.live b { background: #14a267; }
+.phone footer.mock b { background: var(--yellow); color: var(--ink); }
 .flip { position: absolute; right: 17px; bottom: 13px; padding: 5px 7px; border-radius: 7px; background: #41464d; color: var(--yellow); font: 700 11px ui-monospace, Consolas, monospace; }
 .flip:hover { background: #555b63; }
 .phone.buzz { animation: buzz 0.12s 7; }

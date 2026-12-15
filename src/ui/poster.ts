@@ -95,7 +95,7 @@ export function showResult(r: Result, where: Where, onNext: () => void) {
   const link = `${location.origin}/?at=${where.lat.toFixed(5)},${where.lon.toFixed(5)}&area=${encodeURIComponent(where.area)}&cc=${where.country}`;
   const said = `I am wanted in ${where.area} with ${r.peak} star${r.peak > 1 ? "s" : ""} for "${r.title}". Now play it on your own street: ${link}`;
   const art = el("div", "art");
-  const status = el("small", "", r.live ? "Based on real reviews from this street" : "Sample contract");
+  const status = el("small", "", { live: "Based on real reviews from this street", mock: "Mock contract. The complaint is invented", sample: "Sample contract" }[r.source]);
   const next = el("button", "main", "Next contract");
   const share = el("button", "", "Share poster");
   const save = el("button", "", "Save image");

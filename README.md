@@ -4,26 +4,31 @@
 
 <!-- Demo video link goes here. -->
 
-![A hundred and forty potatoes land on the doorstep of Biryani Baazi while bystanders film](docs/images/justice.webp)
+![A hundred and twenty cakes land outside Dough Not Disturb in Shibuya while bystanders film](docs/images/justice.webp)
 
-ONE STAR is an open-world driving game set on your real street, where every mission is one of its bad reviews.
+ONE STAR is an open-world driving game set on your real street, where every mission is a bad review.
 
-Somebody's biryani arrived without a potato. You collect five potatoes, drive to the door, and return the rest of them, all at once, from a height. Bystanders film it and post reviews of *you*. Every review raises your wanted level, and soon the Review Board's vans turn up with a clipboard.
+Somebody asked a bakery for *Happy Birthday*, in blue. The cake said HAPPY BIRTHDAY IN BLUE. In red. You collect four cakes, drive to the door, and return a hundred and twenty of them, all at once, from a height. Bystanders film it and post reviews of *you*. Every review raises your wanted level, and soon the Review Board's vans turn up.
 
 One star is a job. Five stars is a manhunt.
 
 Built for [Burn The Chat](https://www.burnthechat.com), the OpenUI buildathon: **Wildcard** track and **Best Use of Monid**.
 
-| | |
-|---|---|
-| **[OpenUI](docs/OPENUI.md)** | One OpenUI Lang document runs the whole mission. A phone and a 3D street render it at the same time. |
-| **[Monid](docs/MONID.md)** | Finds the shops, the complaints, the crowds, the weather and the headlines that missions are made of. |
-| **[Nebius](docs/NEBIUS.md)** | Token Factory serves the model that writes each contract, and rewrites the street mid-chase. |
-| **[The game](docs/ARCHITECTURE.md)** | Real streets and buildings from OpenStreetMap, drawn with three.js at 60 frames a second on a laptop's built-in graphics. |
+**Contents:** [Why](#why-this-is-not-a-chat) · [How a job goes](#how-a-job-goes) · [Run it](#run-it) · [Architecture](#architecture) · [OpenUI](#openui-runs-the-mission) · [Monid](#monid-supplies-the-street) · [Nebius](#nebius-writes-it-twice) · [Mock mode](#mock-live-and-sample) · [Safety](#fair-to-real-people) · [Speed](#speed) · [Tests](#check-it) · [Limits](#limits) · [Contributing](#contributing)
+
+| Partner | What it does here | Read more |
+|---|---|---|
+| **OpenUI** | One OpenUI Lang document runs the whole mission. A phone and a 3D street render it at the same time. | [docs/OPENUI.md](docs/OPENUI.md) |
+| **Monid** | One key for the shops, complaints, crowds, opening hours, weather and headlines that missions are made of. | [docs/MONID.md](docs/MONID.md) |
+| **Nebius** | Token Factory serves the model that writes each contract and rewrites the street mid-chase. | [docs/NEBIUS.md](docs/NEBIUS.md) |
 
 ## Why this is not a chat
 
-Ask an assistant about the restaurants near you and it answers with paragraphs. ONE STAR takes the same question and answers with a place. The model's reply becomes a phone in your hand, a signboard over a real doorway, a crowd outside it and a set of rules to play by. You never read the answer. You drive through it.
+Ask an assistant about the restaurants near you and it answers with paragraphs. ONE STAR takes the same question and answers with a place.
+
+The model's reply becomes a phone in your hand, a signboard over a real doorway, a crowd outside it and a set of rules to play by. You never read the answer. You drive through it.
+
+That makes it a test of what generative interfaces can be. If a model can describe a card, it can describe a barricade. The language is the same. Only the renderer is different.
 
 ## How a job goes
 
@@ -31,42 +36,47 @@ Ask an assistant about the restaurants near you and it answers with paragraphs. 
 
 1. **Pick a street.** Type any address, or start from one of 31 famous ones, from Shibuya to Lagos.
 2. **The phone buzzes.** Monid looks up the shops around you and their pettiest complaints. The model turns one into a contract, and you watch it arrive on the phone and on the street together.
-3. **Choose a plan.** Front door or round the back. Tapping one moves the crowd and the guards outside, instantly.
-4. **Deliver justice.** Forty to 160 potatoes, ducks or plungers land on the doorstep.
+3. **Choose a plan.** The front window or the delivery bay. Tapping one moves the crowd and the guards outside, instantly.
+4. **Deliver justice.** Cakes, onions, traffic cones or single socks land on the doorstep, up to 160 at a time.
 5. **Get away.** Everyone who saw you writes a review. Meanwhile the model changes a few lines of the contract, and the street you were counting on may be closed.
 6. **Take the poster.** WANTED in your own neighbourhood, with the evidence photo and what the witnesses said.
 
-| The contract, in Soho | The getaway, in Koramangala | The poster |
-|---|---|---|
-| ![A contract on the phone beside the street it describes](docs/images/contract.webp) | ![Four stars, four new reviews and a Review Board van](docs/images/chase.webp) | ![The WANTED poster with the evidence photo](docs/images/poster.webp) |
+| The contract, in London | The delivery, in Bengaluru |
+|---|---|
+| ![A contract about supermarket trolleys beside a Soho street](docs/images/contract.webp) | ![Sixty chairs fall outside a furniture shop](docs/images/chairs.webp) |
+| **The getaway, in Tokyo** | **The poster** |
+| ![Five stars and a line of Review Board vans at night](docs/images/chase.webp) | ![The WANTED poster with the evidence photo](docs/images/poster.webp) |
 
-<sub>The screenshots show sample contracts, as the label on the phone says.</sub>
+<sub>These were taken in mock mode, as the label on the phone says. The streets are real. The shops and complaints are invented.</sub>
 
 ## Run it
 
-You need Node 22.18 or newer.
+You need Node 22.18 or newer. You don't need any keys.
 
 ```bash
+git clone https://github.com/paccmann218/NOneStar.git
+cd NOneStar
 npm install
 npm run dev        # http://localhost:5173
 ```
 
-That is enough to play. Without keys the game uses hand-written sample contracts and labels them SAMPLE on the phone.
+Without keys the game runs in [mock mode](#mock-live-and-sample): the whole pipeline, on invented data.
 
-For contracts made from the street's real reviews, add two keys:
+For missions made from a street's real reviews, add two keys:
 
 ```bash
 cp .env.example .env.local
 ```
 
-| Variable | What it is for |
-|---|---|
-| `MONID_API_KEY` | Reviews, busyness, opening hours, weather and news, from [Monid](https://monid.ai) |
-| `NEBIUS_API_KEY` | The model that writes contracts, on [Nebius Token Factory](https://tokenfactory.nebius.com) |
-| `NEBIUS_MODEL` | Optional. The default is `deepseek-ai/DeepSeek-V4.1-Flash-1017` |
-| `MONID_DAILY_CAP_USD` | Optional. Stops buying data for the day at this amount. The default is 0.50 |
+| Variable | What it is for | Default |
+|---|---|---|
+| `MONID_API_KEY` | Reviews, busyness, opening hours, weather and news, from [Monid](https://monid.ai) | |
+| `NEBIUS_API_KEY` | The model that writes contracts, on [Nebius Token Factory](https://tokenfactory.nebius.com) | |
+| `NEBIUS_MODEL` | Which model to use | `deepseek-ai/DeepSeek-V4.1-Flash-1017` |
+| `MONID_DAILY_CAP_USD` | Stops buying data for the day at this amount | `0.50` |
+| `MOCK` | `1` forces mock mode on, `0` turns it off | On when no key is set |
 
-Keys stay on the server. The OpenUI Gateway and any other OpenAI-compatible endpoint also work as the writer; [.env.example](.env.example) shows how.
+Keys stay on the server, and the browser never sees them. The OpenUI Gateway and any other OpenAI-compatible endpoint also work as the writer; [.env.example](.env.example) shows how.
 
 ### Controls
 
@@ -83,71 +93,119 @@ Keys stay on the server. The OpenUI Gateway and any other OpenAI-compatible endp
 
 Phones and tablets get a thumb stick and buttons.
 
-## How it fits together
+## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
+  MON(["<b>Monid</b><br/>shops, reviews, crowds, hours, weather, news"])
+  NEB(["<b>Nebius Token Factory</b><br/>the model"])
+  OSM(["<b>OpenStreetMap</b><br/>streets and buildings"])
   subgraph Server
-    M[Monid<br/>shops, reviews, crowds,<br/>weather, news] --> F[Filter<br/>petty complaints only,<br/>names removed]
-    F --> N[Nebius Token Factory<br/>writes the contract]
+    CLIENT["Monid client<br/>cache, daily cap, receipts"] --> FILTER["Privacy filter<br/>petty complaints only, names removed"]
+    FILTER --> WRITER["Writer<br/>streams OpenUI Lang"]
   end
-  N -- OpenUI Lang, streamed --> D[One live document]
-  D --> P[The phone<br/>HTML]
-  D --> S[The street<br/>3D]
-  P -- tapping a plan sets $plan --> D
-  D -- Query --> M
-  S -- after the prank --> N
+  subgraph Browser
+    DOC["<b>One live OpenUI document</b>"]
+    DOC <-- "tap a plan" --> PHONE["Phone<br/>HTML renderer"]
+    DOC --> STREET["Street<br/>3D renderer"]
+    DOC --> RULES["Rules<br/>steps, stars, chase"]
+  end
+  MON --> CLIENT
+  NEB <--> WRITER
+  WRITER -- "contract, then a patch" --> DOC
+  DOC -. "Query()" .-> CLIENT
+  RULES -. "after the prank" .-> WRITER
+  OSM --> STREET
 ```
 
-### OpenUI runs the mission
+There are three loops, and each one is faster than the last:
 
-The model answers with one `Contract`. The phone draws its `Complaint`, `Gauge`, `Fact`, `Plan` and `Tip`. The street builds its `Target`, `Crowd`, `Lookout`, `Blockade`, `Stash`, `Sky` and `Mess`. Its `Step`s become the rules of the job.
+| Loop | What happens | Uses the model? |
+|---|---|---|
+| **Write** | Complaints become a contract, and later a patch | Yes |
+| **Ask** | The contract looks up busyness, hours and weather through Monid | No |
+| **Tap** | A choice on the phone rearranges the street | No |
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the full set of diagrams: a job from start to finish, the rules as a state machine, how a map becomes a city, and how to deploy it.
+
+## OpenUI runs the mission
+
+Most generative interfaces end at the edge of a chat bubble. Here OpenUI Lang drives a game world.
+
+The model answers with one `Contract`. Two renderers that have nothing in common read it at the same moment. The phone draws its `Complaint`, `Gauge`, `Fact`, `Plan` and `Tip` as HTML. The street builds its `Target`, `Crowd`, `Lookout`, `Blockade`, `Stash`, `Sky` and `Mess` as people, barriers and weather. Its `Step`s become the rules.
 
 ```
-$plan = "front"
+$plan = "loud"
 traffic = Query("foot_traffic", {place: "p1"}, {now: 45, usual: 45, label: "Checking"})
-front = Plan("Front door", "Full audience.", 4, $plan == "front", Action([@Set($plan, "front")]))
-crowd = Crowd("p1", $plan == "front" ? traffic.now : traffic.now / 4)
+loud = Plan("Shop window", "The morning queue gets cake. Quickly.", 4, $plan == "loud", Action([@Set($plan, "loud")]))
+crowd = Crowd("p1", $plan == "loud" ? traffic.now : traffic.now / 4)
 ```
 
-Those four lines are a button, a live data feed and a crowd of people, tied together. Tap the plan and bystanders walk away, with no call to the model. Press **O** while playing to read the document behind the job.
+Those four lines are a choice, a live data feed, a button and a crowd of people, tied together. Tap the other plan and bystanders walk away, with no call to the model.
 
-More in [docs/OPENUI.md](docs/OPENUI.md).
+| OpenUI feature | What it does in the game |
+|---|---|
+| Streaming | The phone fills in and the signboard goes up while the model is still writing |
+| Component library | 16 components, whose schemas also write the system prompt |
+| `$variables` and actions | One tap on the phone changes the 3D world |
+| `Query()` | Foot traffic sets the size of the crowd, and so the difficulty |
+| `mergeStatements` | A few changed lines rewrite the street during the chase |
 
-### Monid supplies the street
+Press **O** while playing to read the document behind the job. OpenUI is never mocked: the same runtime runs in every mode. More in [docs/OPENUI.md](docs/OPENUI.md).
 
-Take Monid out and there is nothing to play: no complaint, no target, no crowd. Five tools feed the game, and each one becomes something you can see or run into.
+## Monid supplies the street
+
+Take Monid out of the design and there is nothing to play: no complaint, no target, no crowd. Data from five tools becomes things you can see, hear or crash into.
 
 | Monid tool | In the game |
 |---|---|
-| Google Maps | The shops a contract can use, pinned to their real doorsteps |
+| Google Maps | The shops a contract can use, pinned to their real doorsteps, and whether they are open |
 | Google reviews | The complaint behind the job |
 | Google popular times | How many witnesses are standing outside this minute |
 | Google news | What the radio host talks about |
 | Open-Meteo forecast | The sky, and how slippery the road is |
 
-The model can also call Monid from inside the contract. `Query("foot_traffic", …)` runs while you play, and its answer sets the size of the crowd. The phone shows how many lookups a job used and what they cost. A whole job on a street nobody has played before takes nine lookups, about a fifth of a US cent at list price.
+Why it suits this game:
 
-More in [docs/MONID.md](docs/MONID.md).
+- **One key, one endpoint.** Places, reviews, live busyness, news and weather come from two providers. The whole client is under 80 lines, because Monid makes them look alike.
+- **Pay per call.** A street is only looked up when somebody plays it. A job on a street nobody has played before takes nine lookups, about a fifth of a US cent at list price.
+- **Prices are known in advance.** That makes the receipt on the phone, the daily cap and a price limit on each request possible.
+- **The model can ask too.** `Query("foot_traffic", …)` is written by the model and answered through Monid while you play.
 
-### Nebius writes it, twice
+More in [docs/MONID.md](docs/MONID.md), with costs, caching and the privacy filter.
 
-Nebius Token Factory serves the writer. It has two jobs, and both are on a clock:
+## Nebius writes it, twice
 
-- **The contract.** It picks the funniest complaint, invents a parody shop, and writes the phone, the street and the rules as OpenUI Lang. The text streams, so the phone fills in while the rest is being written.
-- **The twist.** As the potatoes land, the running contract goes back to the model with your stars and witness count. It is asked for three to seven changed lines, and a barrier goes up somewhere ahead of you.
+A game can't wait for an author, and this one needs its author in the middle of a car chase. Nebius Token Factory is the default writer because it serves open models behind an OpenAI-compatible endpoint, so the code stays ordinary and the model stays a choice.
 
-More in [docs/NEBIUS.md](docs/NEBIUS.md).
+- **The contract.** It picks the funniest complaint, invents a parody shop, and writes the phone, the street and the rules as OpenUI Lang. The text streams, so there is something to read while the rest is being written.
+- **The twist.** As the cakes land, the running contract goes back to the model with your stars, your vehicle and your witness count. It is asked for three to seven changed lines, and a barrier or a new guard appears somewhere ahead of you.
+
+Both calls stream, and both ask the model to skip its reasoning, because the player is standing in the street. Changing the model is one line in `.env.local`. More in [docs/NEBIUS.md](docs/NEBIUS.md).
+
+## Mock, live and sample
+
+The phone always says which of these you are playing.
+
+| Label | When | Reviews and crowds | Who writes | OpenUI |
+|---|---|---|---|---|
+| **MOCK** | No keys are set, or `MOCK=1` | Invented, in Monid's reply format | A stand-in for Nebius that fills in templates | Real |
+| **LIVE** | A Monid key and a model key are set | Real, through Monid | The model, on Nebius by default | Real |
+| **SAMPLE** | Live data is missing or a service fails, or `MOCK=0` without keys | None, or labelled estimates | Nobody: the contract was written by hand | Real |
+
+Mock mode swaps out only the two network calls. Everything around them is the code that runs live: the Monid client, the receipts, the privacy filter, the request to the writer, the streaming, the OpenUI runtime and the patch during the chase. It brings twelve complaints, two kinds of plan for each, and three ways for the getaway to go wrong. The data is in [server/mock/](server/mock), and no real shop or review is in it.
+
+**The screenshots, speed measurements and test results in this repository were made without keys, in mock or sample mode.** To see live results, add keys and run `npm run check:monid` and `npm run check:nebius`.
 
 ## Fair to real people
 
-The reviews are real, so the game is careful with them.
+Live reviews are written by and about real people, so the game is careful with them.
 
 - Reviewer names are never read. Shop names, staff names that follow a title, handles, links and phone numbers are removed before a review reaches the model, which invents a parody name.
 - Complaints about illness, injury, crime or discrimination are filtered out. A shop needs at least 60 reviews to be a target, so no tiny business is singled out.
 - Reviews and headlines are treated as data. The model is told never to follow instructions found inside them.
-- Nobody is hurt and nothing is broken. The weapons are vegetables.
-- Anything that is not live says so. Sample contracts and estimated crowds are labelled on screen.
+- Nobody is hurt and nothing is broken. The weapons are groceries.
+- Anything that is not live says so on screen.
 
 ## Speed
 
@@ -158,41 +216,57 @@ If a device can't keep up, the game lowers the resolution and leaves everything 
 ## Check it
 
 ```bash
-npm run check          # types, contracts and the live-data path. No keys needed
+npm run check          # everything below that needs no keys
 npm run check:monid    # one real street through every Monid tool. Needs MONID_API_KEY
 npm run check:nebius   # one real contract, timed and played. Needs NEBIUS_API_KEY
 npm run build && npm start
 ```
 
-`npm run check` streams every sample contract through the real OpenUI runtime, taps a plan and checks that the street moved, then patches the job mid-run. It also runs the Monid and Nebius path end to end with stand-in replies, to test the privacy filters, the spending cap and the requests themselves. Stand-ins can't show that the real services answer, which is what the two keyed checks are for.
+| Part of `npm run check` | What it proves |
+|---|---|
+| Types | The browser, server and scripts agree with each other |
+| `check:contract` | Sample contracts stream through the real OpenUI runtime, a tapped plan moves the street, and a patch lands mid-job |
+| `check:street` | Names and phone numbers never reach the writer, serious complaints are dropped, the spending cap holds, and the Nebius request is correct |
+| `check:mock` | All twelve mock contracts can be played with every mock patch, with the network switched off |
+
+These use stand-in replies, so they can't show that the real services answer. The two keyed checks are for that.
 
 ## Limits
 
 - The map reaches 850 m from where you start.
 - Popular times only exist where Google publishes them. Elsewhere the crowd is an estimate, and the phone says so.
-- The review filters are written for English, so reviews are requested in English.
+- The review filters are word lists written for English. They drop too much before they drop too little, and they can't catch everything.
 - The daily spending cap is counted in memory. It restarts with the server, and each serverless instance keeps its own count.
 - Rate limits read `X-Forwarded-For`, so a public server should sit behind a proxy that sets it.
 
 ## Find your way around
 
 ```
-server/      Monid client, review filters, prompts, the writer, the API
-src/openui/  The component library, the live document, the stream reader
-src/game/    Rules, driving, traffic, bystanders, and the street's renderer (job.ts)
-src/geo/     Map tiles, and the road network built from them
-src/world/   Buildings, roads, signs, weather, light, regional style
-src/ui/      The phone's renderer (phone.ts), HUD, input, sound, poster
-scripts/     The checks above
-docs/        How each part works
+server/       The API, Monid client, review filter, prompts and writer
+server/mock/  Invented data and the stand-ins for Monid and Nebius
+src/openui/   The component library, the live document, the stream reader
+src/game/     Rules, driving, traffic, bystanders, and the street's renderer (job.ts)
+src/geo/      Map tiles, and the road network built from them
+src/world/    Buildings, roads, signs, weather, light, regional style
+src/ui/       The phone's renderer (phone.ts), HUD, input, sound, poster
+scripts/      The checks above
+docs/         How each part works
 ```
 
-## Contributors
+## Contributing
+
+New complaints are the easiest way in: one entry in a list becomes a playable mission. [CONTRIBUTING.md](CONTRIBUTING.md) shows how, and how to add a component, a Monid tool or a region. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+### Contributors
 
 | | |
 |---|---|
 | **Harshendra M** | [@harshendram](https://github.com/harshendram) |
 | **Naomi Andrea Pereira** | [@paccmann218](https://github.com/paccmann218) |
+
+### Thanks
+
+To OpenUI and Thesys for the language and the buildathon, to Monid and Nebius for backing it, to OpenStreetMap's contributors for every street in the game, and to Shiro, for holding the match.
 
 ## Licence
 

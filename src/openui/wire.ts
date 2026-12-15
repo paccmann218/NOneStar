@@ -7,8 +7,10 @@ export interface Spot {
   lon: number;
   type: string;
 }
+/** live: real reviews. mock: the whole pipeline, on invented data. sample: a hand-written contract. */
+export type Source = "live" | "mock" | "sample";
 export type Message =
-  | { t: "meta"; source: "live" | "sample"; spots: Spot[] | null; receipts: Receipt[]; reason?: string; writer?: string }
+  | { t: "meta"; source: Source; spots: Spot[] | null; receipts: Receipt[]; reason?: string; writer?: string }
   | { t: "text"; d: string }
   | { t: "done" }
   | { t: "error"; message: string };
