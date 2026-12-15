@@ -1,0 +1,65 @@
+{
+  "name": "one-star",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "An open-world game on your real street, where the missions are its worst reviews.",
+  "license": "MIT",
+  "contributors": [
+    {
+      "name": "Harshendra M",
+      "url": "https://github.com/harshendram"
+    },
+    {
+      "name": "Naomi Andrea Pereira",
+      "url": "https://github.com/paccmann218"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/paccmann218/NOneStar.git"
+  },
+  "keywords": [
+    "openui",
+    "openui-lang",
+    "generative-ui",
+    "monid",
+    "nebius",
+    "threejs",
+    "openstreetmap",
+    "game"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "check:monid": "node --env-file-if-exists=.env.local --import tsx scripts/check-monid.ts",
+    "check:nebius": "node --env-file-if-exists=.env.local --import tsx scripts/check-nebius.ts",
+    "check:contract": "node --env-file-if-exists=.env.local --import tsx scripts/check-contract.ts",
+    "start": "node --env-file-if-exists=.env.local server/serve.ts",
+    "check:street": "node --import tsx scripts/check-street.ts",
+    "check": "tsc --noEmit && npm run -s check:contract && npm run -s check:street"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource/bowlby-one": "^5.3.1",
+    "@mapbox/vector-tile": "^3.0.0",
+    "@openuidev/lang-core": "^1.3.0",
+    "earcut": "^3.2.4",
+    "pbf": "^5.2.1",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/earcut": "^3.0.0",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
+  }
+}

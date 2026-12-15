@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>ONE STAR: your street has complaints</title>
+    <meta name="description" content="An open-world game on your real street, where every mission is one of its bad reviews." />
+    <meta name="theme-color" content="#ffc21a" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffc21a'/%3E%3Cpath d='M16 5l3.3 7.3 7.9.8-6 5.3 1.8 7.8-7-4.1-7 4.1 1.8-7.8-6-5.3 7.9-.8z' fill='%2316181b'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <canvas id="game" aria-label="The street"></canvas>
+    <main id="title">
+      <h1><span>ONE</span><span>STAR<i aria-hidden="true">★</i></span></h1>
+      <p class="pitch">Your street has complaints. You are how they get settled.</p>
+      <form id="find" autocomplete="off">
+        <div class="perch">
+          <label for="address">Which street?</label>
+          <!-- Shiro, the Burn The Chat mascot, peeks over the search box. The still shows at once; main.ts swaps in the animated one when it has loaded. -->
+          <div class="shiro" aria-hidden="true">
+            <div class="shiro-peek"><div class="shiro-bob"><div class="shiro-hop">
+              <img src="/shiro/shiro.webp" alt="" width="480" height="480" decoding="async" draggable="false" />
+            </div></div></div>
+          </div>
+        </div>
+        <div class="field">
+          <input id="address" name="address" type="text" placeholder="Koramangala 5th Block, Bengaluru" enterkeyhint="go" />
+          <button>Go</button>
+        </div>
+        <div id="results"></div>
+      </form>
+      <div id="spots"></div>
+      <button id="here" type="button">Use my location</button>
+      <p id="status" role="status"></p>
+      <small>
+        One star is a job. Five stars is a manhunt. A parody: shop names are invented, reviews are retold, nobody is named. Shiro is the
+        <a href="https://www.burnthechat.com" target="_blank" rel="noopener">Burn The Chat</a> mascot. Map ©
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors,
+        <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>.
+      </small>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
